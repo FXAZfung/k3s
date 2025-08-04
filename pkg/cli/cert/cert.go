@@ -36,6 +36,7 @@ const (
 	kubeletService           = "kubelet"
 	kubeProxyService         = "kube-proxy"
 	k3sServerService         = "-server"
+	supervisorService        = "supervisor"
 )
 
 var services = []string{
@@ -50,6 +51,7 @@ var services = []string{
 	kubeletService,
 	kubeProxyService,
 	version.Program + k3sServerService,
+	supervisorService,
 }
 
 func commandSetup(app *cli.Context, cfg *cmds.Server, sc *server.Config) (string, error) {
@@ -130,6 +132,7 @@ func rotate(app *cli.Context, cfg *cmds.Server) error {
 				authProxyService,
 				kubeletService,
 				kubeProxyService,
+				supervisorService,
 			}
 		}
 	}
@@ -197,6 +200,11 @@ func rotate(app *cli.Context, cfg *cmds.Server) error {
 				serverConfig.ControlConfig.Runtime.ClientKubeProxyKey,
 				filepath.Join(agentDataDir, "client-kube-proxy.crt"),
 				filepath.Join(agentDataDir, "client-kube-proxy.key"))
+		case supervisorService:
+			fileList = append(fileList,
+				serverConfig.ControlConfig.Runtime.ClientSupervisorCert,
+				serverConfig.ControlConfig.Runtime.ClientSupervisorKey,
+			)
 		default:
 			logrus.Fatalf("%s is not a recognized service", service)
 		}
